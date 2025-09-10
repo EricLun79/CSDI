@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Use correct character set. -->
+    <meta charset="utf-8" />
+    <!-- Tell IE to use the latest, best version. -->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <!-- Make the application on mobile take up the full browser screen and disable user scaling. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no"
+    />
+    <title>Hong Kong 3D Viewer 7-18 (DEMO)</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"> <!-- 引入Font Awesome -->
+   
+    <!-- <script src="../Build/CesiumUnminified/Cesium.js"></script> -->
+
+    <script type="text/JavaScript" src="./HK3D.js?ok=222212q"></script>
+
+
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.130/Build/Cesium/Cesium.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <link href="https://cesium.com/downloads/cesiumjs/releases/1.130/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+
+
+
+    <style>
+	/*
+      @import url(../Build/CesiumUnminified/Widgets/widgets.css);
+      html,
+      body,
+      #cesiumContainerHK {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+	  */
+	  
+/* @import url(../Build/CesiumUnminified/Widgets/widgets.css); */
+
+
+@import url(https://cesium.com/downloads/cesiumjs/releases/1.130/Build/Cesium/Widgets/widgets.css);
+html,
+body,
+#cesiumContainerHK {
+  z-index: 10;
+  width: 100%;
+  height: 90%;
+  margin: 10;
+  padding: 0;
+  overflow: hidden;
+  position:fixed;
+  top:10px;
+  left:10px;
+  background-color: #000000;
+}
+
+#mapcredit{
+  z-index: 999;
+}
+.cesium-widget-credits{
+    display:block !important;
+    z-index: 999;
+}
+
+.parent {
+    border : 2px blue dotted;
+    z-index: 8;
+
+}
+
+#locHome
+{
+  position:fixed;
+  bottom:160px;
+  right:20px;
+
+}
+
+#saveImage
+{
+  position:fixed;
+  bottom:220px;
+  right:20px;
+
+}
+
+#locXY
+{
+  position:fixed;
+  bottom:40px;
+  right:20px;
+
+}
+
+#locSearch
+{
+  position:fixed;
+  bottom:100px;
+  right:20px;
+
+}
+
+button {
+  font-family: "Roboto", "-apple-system", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background-color: white;
+  color: #1F879C;
+  border-color: #1F879C;
+  border-radius: 5px;
+  padding: 4px 8px;
+  margin: 10px 0px 0px 10px;
+  z-index: 900;
+  position: absolute;
+  display: inline-block;
+  cursor: pointer;
+}
+
+#fly.stopped:after
+{
+  content: '\25B6\0020';
+}
+#fly.playing
+{
+  background-color: #1F879C;
+  color: white;
+}
+#fly.playing:after
+{
+  content: '\F072';
+}
+
+.box {
+      display :inline-block;
+      background-color: yellowgreen;
+      /* background-image: url("dog.png"); */
+      background-position: center;
+      background-size: contain;
+      min-width: 80px;
+      padding: 5px;
+      /* width : 50px;  */
+      height : 30px;
+      text-align: center;
+      line-height: 30px;
+      margin-right: 20px;
+      transition-duration: 0.5s;
+      transition-timing-function: ease;
+      border: 3px;
+      border-radius: 10px;
+      box-shadow: 3px 3px 5px rgba(0,0,0,0.5);
+      position:sticky;
+      opacity: 0.6;
+      z-index: 11;
+}
+.box:hover{
+      background-color: greenyellow;
+
+      /* background-image: url("cat.png"); */
+      background-size: contain;
+      color:blue;
+      min-width: 80px;
+      height : 40px;
+      line-height: 40px;
+      box-shadow: 5px 5px 10px rgba(50,50,50,0.7);
+      border: 5px solid green; 
+      font-weight: bolder;
+}
+
+.searchresultc
+{
+  z-index: 910;
+  position:fixed;
+  bottom:100px;
+  right:150px;
+}
+.viewControl
+{
+  width: 100%;
+}
+.move
+{
+     display :inline-block;
+      background-color: yellowgreen;
+      /* background-image: url("dog.png"); */
+      background-position: center;
+      background-size: contain;
+      min-width: 80px;
+      padding: 5px;
+      /* width : 50px;  */
+      height : 30px;
+      text-align: center;
+      line-height: 30px;
+      margin-right: 20px;
+      transition-duration: 0.5s;
+      transition-timing-function: ease;
+      border: 3px;
+      border-radius: 10px;
+      box-shadow: 3px 3px 5px rgba(0,0,0,0.5);
+      position:sticky;
+      opacity: 0.6;
+      z-index: 121;
+}
+
+
+
+/* <div class="viewcontrol">
+  <!--Move AWSD , Rotation QE -->
+  <div id="viewQ" class="move">Q</div>
+  <div id="viewW" class="move">W</div> */
+          
+		  
+</style>
+	
+</head>
+<body>
+	
+
+
+<div class="viewControl">
+        <!--Move AWSD , Rotation QE -->
+    <div id="viewQ" class="move" onclick="rotate_view(-5,0);">Q</div>
+    <div id="viewW" class="move" onclick="move_view(10,0,0);">W</div>
+    <div id="viewE" class="move" onclick="rotate_view(5,0);">E</div>
+    
+    <div id="viewA" class="move" onclick="move_view(0,-10,0);">A</div>
+    <div id="viewS" class="move" onclick="move_view(-10,0,0);">S</div>
+    <div id="viewD" class="move" onclick="move_view(0,10,0);">D</div>
+
+    <!-- move up
+    <div id="viewI" class="move" onclick="move_view(0,0,10);">I</div>
+    <div id="viewK" class="move" onclick="move_view(0,0,-10);">K</div>
+    <div id="viewO" class="move" onclick="rotate_view(0,5);">O</div>
+    <div id="viewL" class="move" onclick="rotate_view(0,-5);">L</div>
+	
+	-->
+</div>
+
+<div class="parent" id="parent1">
+
+      <!-- <div id="fly" class="box stopped" onclick="flyThrough()">1.&nbsp;<i class="fas fa-plane"></i></div> -->
+
+      <div id="fly" class="box stopped" onclick="flyThrough()" style="display: none;"></div>
+      <div hidden id="test1" class="box" onclick="createButtons()">Test&nbsp;<i class="fas fa-check"></i></div>
+
+      <div id="saveImage" class="box" onclick="save3DViewImage()" title="'Save 3D View Image"> Save Image </div>
+      
+      <div id="locHome" class="box" onclick="HomeLoc()" title="'Goto Current Location"> Home </div>
+      <div id="locSearch" class="box" onclick="SearchLoc()" title ="Location Search"> Search</div>
+      <div id="locXY" class="box" onclick="locateXY()"> HK80 </div>
+
+
+
+      <div id="mapcredit"></div>
+      <div id="cesiumContainerHK"></div>
+
+      
+
+</div>
+
+
+
+<div class="searchresultc" >
+      <select id="searchresult" onchange="zoomEN(event)">
+          <option value="0,0"> Locations...</option>
+      </select>
+</div>
+
+
+
+	<!--
+  <button id='fly' class='stopped' onclick="flyThrough()"></button>
+	
+	<button id='test1' onclick="convertCoord()">test1</button>
+-->
+
+	
+	<!--
+    <div id="cesiumContainerHK"></div>
+    <script>
+      const viewer = new Cesium.Viewer("cesiumContainerHK");
+    </script>
+	
+	-->
+	
+	<script type="text/JavaScript">
+
+// function saveImg()
+// {
+//   viewer.render();
+//   html2canvas(document.body, {
+//         allowTaint: false,
+//         useCORS: true,
+//   }).then((canvas) => {
+//         const dataImg = new Image();
+//         console.log(canvas.toDataURL('image/png', 1.0));
+//   });
+
+// }
+
+function save3DViewImage()
+{
+
+  //alert ('Start save3DViewImage whole');
+
+
+
+        const divToCapture = document.getElementById('cesiumContainerHK');
+
+        debugger;
+
+        viewer.render();
+        html2canvas(divToCapture, {
+           allowTaint: false,
+           useCORS: true,
+          }).then(function(canvas) {
+
+            const dataImg = new Image();
+           // console.log(canvas.toDataURL('image/png', 1.0));
+            // Append the canvas to the document (optional, for display)
+            document.body.appendChild(canvas);
+            //alert ('done1');
+            // Get the image data URL
+            const imageDataURL = canvas.toDataURL('image/png',1.0); // or 'image/jpeg'
+
+            // Create a link element to trigger download
+            const link = document.createElement('a');
+            link.href = imageDataURL;
+            link.download = 'captured_div.png'; // or 'captured_div.jpg'
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link); // Clean up the link
+
+            //alert ('done2');
+        });
+    
+
+  //alert ('End save3DViewImage');
+
+}
+
+
+const MOVE_PC = 0.05;
+
+function move_view ()
+{
+  //xyz
+  // 3 parameters
+  //front back, side left right, up date
+   console.dir(arguments);
+
+   const camera1 = viewer.camera;
+   const direct1 = camera1.direction;
+   
+   
+   const scene = viewer.scene;
+   
+   const ellipsoid = scene.globe.ellipsoid;
+   
+   
+   
+   const cameraHeight = ellipsoid.cartesianToCartographic(camera1.position).height;
+  
+   console.log('move_view ' + cameraHeight);
+   
+   
+   var dist1 = cameraHeight * MOVE_PC;
+   
+  /* 
+   var offset = Cesium.Cartesian3.multiplyByScalar(
+    Cesium.Cartesian3.UNIT_Y, 
+    distance, 
+    new Cesium.Cartesian3()
+);
+*/
+	var rate;
+	var newPosition;
+	
+	if (arguments[0] != 0)
+	{
+	
+		//alert ('move front');
+		newPosition = Cesium.Cartesian3.add(
+			camera1.position,
+			Cesium.Cartesian3.multiplyByScalar(direct1, arguments[0],
+				new Cesium.Cartesian3()),
+			new Cesium.Cartesian3()
+		);
+
+		camera1.setView({
+				destination: newPosition,
+				orientation: {
+					heading: camera1.heading,
+					pitch: camera1.pitch,
+					roll: camera1.roll
+				}
+			});		
+	}
+	else if (arguments[1] > 0) 
+	{
+		console.log ('Move Right');
+		camera1.moveRight(dist1);
+	
+	}
+	else if (arguments[1] < 0)
+	{
+		console.log ('Move Left');
+		camera1.moveLeft(dist1);
+	}
+	else if (arguments[2] != 0)
+	{
+	
+		//alert ('Up and down');
+		camera1.moveUp(arguments[2] > 0 ? dist1 : -dist1);	
+	
+	}
+	
+	
+	
+	
+
+	//alert ('moved');
+	
+  
+  
+/*
+  function moveCameraForward(viewer, distance) {
+    const camera = viewer.camera;
+    const direction = camera.direction;
+    const newPosition = Cesium.Cartesian3.add(
+        camera.position,
+        Cesium.Cartesian3.multiplyByScalar(direction, distance, new Cesium.Cartesian3()),
+        new Cesium.Cartesian3()
+    );
+    camera.setView({
+        destination: newPosition,
+        orientation: {
+            heading: camera.heading,
+            pitch: camera.pitch,
+            roll: camera.roll
+        }
+    });
+
+}
+*/
+
+
+}
+
+function rotate_view ()
+{
+  //xyz
+  console.dir(arguments);
+
+  //up down
+  //turn left right, up down
+
+  
+  // alert ('rotate_view:' + arguments[1]);
+
+  const camera1 = viewer.camera;
+  const currentHeading = camera1.heading;
+  const currentPitch = camera1.pitch;
+
+
+  console.log ('currentHeading:' + currentHeading);
+
+  camera1.setView({
+                    orientation: {
+                        heading: currentHeading + ( arguments[0] * Math.PI / 180),
+                        pitch: currentPitch  + ( arguments[1] * Math.PI / 180),
+                        roll: camera1.roll
+                    }
+                });
+  currentHeading = camera1.heading;
+              
+  console.log ('rotate_view ok ' + currentHeading);
+
+
+
+}
+
+
+
+async function zoomEN(event1) {
+
+
+    //alert ('22');
+    console.log('zoomEN ' + event1.target.value);
+    let en1 = event1.target.value.split(",");
+
+
+    let yd;
+
+
+
+    yd = FLIGHT_HT  / Math.tan(LOOKDOWN_DEG * Math.PI / 180);
+    //debugger;
+
+    //alert(locResult[0].nameEN + ' ' +locResult[0].nameZH + ' : ' + locResult[0].x + ',' + locResult[0].y);
+    let url1 = CONVERTOR_WGS84_URL.replace('[XE]' ,  en1[0]).replace('[YN]' ,  en1[1]-yd );
+    //ok = convertAPI_WGS84(url1);
+    //alert (url1);
+
+    try {
+      debugger;
+      let response1 = await fetch(url1);
+      
+      let data1 = await response1.json();
+      // Request was successful
+
+     // alert ('return ok');
+
+      zoomSearch(data1);
+      //console.log(data1);
+    } catch (error) {
+      // If an error occurs, see the error in the console
+      console.error(error);
+    }
+
+    
+    alert("Zoom to [ " + event1.target.options[event1.target.selectedIndex].text + " ]");
+
+    /*{"wgsLat": 22.314850721,"wgsLong": 114.266962218,"hkLat": 22.316383766,"hkLong": 114.264505760,"utmGridZone": "50Q","utmGridE": 218443,"utmGridN": 2470228,"utmRefZone": "50Q-KK","utmRefE": "184","utmRefN": "702"}
+    */
+  
+}
+
+
+function convertAPI_HK1980(url1)
+{
+
+}
+
+
+
+function convertAPI_WGS84(url1)
+{
+  var request = new XMLHttpRequest();
+  
+
+  request.open('GET', url1, true);
+
+  console.log ('convertAPI :' + url1);
+
+  request.onload = function() {
+  if(this.status === 200) {
+      console.log(this.responseText);
+
+      const jsonObject = JSON.parse(request.responseText);
+
+      //document.getElementById("utime1").innerText = jsonObject.updateTime 
+      //debugger;
+      //apiResult = jsonObject;
+      // console.log(jsonObject.temperature.data[0].place);
+      // console.log(jsonObject.temperature.data);
+
+      //result = jsonObject.temperature.data;
+
+      zoomSearch(jsonObject);
+  }
+};
+
+ // console.log('程式繼續執行1...');
+
+  // 發送請求
+  request.send();
+
+  return (ok);
+
+  //alert ('locateAPI');
+}
+
+
+function zoomSearch(obj1)
+{
+  console.log ('zoomSearch camera.flyTo:' + obj1);
+
+  viewer.camera.flyTo(
+      {
+
+
+        destination: Cesium.Cartesian3.fromDegrees(
+          obj1.wgsLong ,
+          obj1.wgsLat ,
+          FLIGHT_HT
+        ),
+        orientation: {
+          heading: 0,
+          pitch: (-1 * LOOKDOWN_DEG* Math.PI) /180 , //-0.785,
+          roll: 0.0,
+        },
+        duration: FLY_DURATION
+        }
+    );
+}
+
+
+
+
+
+
+function HomeLoc() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(successHome, errorHome);
+  } else {
+   alert ("Geolocation is not supported by this browser.");
+  }
+}
+function successHome(position) {
+   console.log ("Latitude: " + position.coords.latitude  + "<br>Longitude: " + position.coords.longitude);
+
+    viewer.camera.flyTo(
+      {
+
+
+        destination: Cesium.Cartesian3.fromDegrees(
+          position.coords.longitude ,
+          position.coords.latitude ,
+          FLIGHT_HT
+        ),
+        orientation: {
+          heading: 0,
+          pitch: (-1 * LOOKDOWN_DEG * Math.PI) /180 , //-0.785,
+          roll: 0.0,
+        },
+        duration: FLY_DURATION
+        }
+    );
+
+}
+
+
+function sum_all()
+{
+
+
+
+
+
+
+  arguments
+}
+
+
+function errorHome(err) {
+  alert(`Sorry, no position available because Error -  ${err.code} : ${err.message}`);
+}
+
+
+function SearchLoc()
+{
+
+
+
+  let url1 = LOC_SEARCH_URL + prompt("You would like to search for");
+
+  console.log ('SearchLoc:' + url1);
+
+  let ok = searchAPI(url1);
+
+  console.log ('searchAPI : ' +ok);
+
+  //searchresult();
+
+
+  //console.log('displaySearch');
+
+  //alert(locResult[0].nameEN + ' ' +locResult[0].nameZH + ' : ' + locResult[0].x + ',' + locResult[0].y);
+  //let url1 = CONVERTOR_URL.replace('[XE]' ,  locResult[0].x).replace('[YN]' ,  locResult[0].y)
+/*
+  alert (url1)
+*/
+
+}
+
+
+let locResult;
+
+
+function searchAPI(url1)
+{
+
+
+
+  sb.style.cursor = 'wait';
+
+
+  var rq = new XMLHttpRequest();
+  rq.open('GET', url1);
+  rq.onreadystatechange = function () {
+                console.log('程式繼續執行:'+rq.readyState);
+                // 當請求的 readyState 為 4 時，表示請求已完成
+                if (rq.readyState === 4) {
+                    // 檢查請求的狀態碼是否為 200，表示請求成功
+                    if (rq.status === 200) {
+                        // 將回應的內容輸出到控制台
+                        // console.log(request.responseText);
+
+                       // alert ('set default');
+                        sb.style.cursor = 'default';
+                        locResult = JSON.parse(rq.responseText);
+
+
+                        displaySearch();
+
+
+
+                        //return(locResult);
+
+                    } else {
+                        // 若請求不成功，輸出錯誤訊息到控制台
+                        console.error('請求失敗：' + rq.status);
+                    }
+
+                    // 在請求完成後，輸出一條訊息到控制台，表示程式繼續執行
+                    console.log('程式繼續執行2...');
+                }
+            };
+            console.log('程式繼續執行1...');
+
+            // 發送請求
+            rq.send();
+
+
+    
+}
+
+
+
+displaySearch = ()=>{
+  console.log('displaySearch '  +locResult.length);
+
+  //alert(locResult[0].nameEN + ' ' +locResult[0].nameZH + ' : ' + locResult[0].x + ',' + locResult[0].y);
+  //let url1 = CONVERTOR_URL.replace('[XE]' ,  locResult[0].x).replace('[YN]' ,  locResult[0].y)
+
+
+  //console.log (url1)
+
+  let sr = document.getElementById("searchresult");
+  sr.options.length=0;
+
+/*
+{"addressZH":"梳士巴利道   10號","nameZH":"香港文化中心","districtZH":"油尖旺","x":835599,"y":817190,"nameEN":"HONG KONG CULTURAL CENTRE","addressEN":"10 SALISBURY ROAD  ","districtEN":"Yau Tsim Mong"},{"addressZH":"香港文化中心","nameZH":"香港文化中心行政大樓","districtZH":"油尖旺","x":835644,"y":817260,"nameEN":"Hong Kong Cultural Centre Administration Building","addressEN":"HONG KONG CULTURAL CENTRE","districtEN":"Yau Tsim Mong"},{"addressZH":"香港文化中心","nameZH":"香港文化中心展覽館","districtZH":"油尖旺","x":835675,"y":817226,"nameEN":"Hong Kong Cultural Centre Exhibition Gallery","addressEN":"HONG KONG CULTURAL CENTRE","districtEN":"Yau Tsim Mong"},{"addressZH":"","nameZH":"香港少林武術文化中心","districtZH":"離島","x":803285,"y":813131,"nameEN":"Hong Kong Shaolin Wushu Culture Centre","addressEN":"","districtEN":"Islands"},{"addressZH":"牛頭角道   60號","nameZH":"東九文化中心","districtZH":"觀塘","x":840181,"y":820583,"nameEN":"East Kowloon Cultural Centre","addressEN":"60 NGAU TAU KOK ROAD  ","districtEN":"Kwun Tong"},{"addressZH":"香港大學","nameZH":"莊月明文化中心","districtZH":"中西區","x":832366,"y":815981,"nameEN":"Chong Yuet Ming Cultural Centre","addressEN":"THE UNIVERSITY OF HONG KONG","districtEN":"Central & Western"},{"*/
+
+
+  
+  locResult.forEach(element => {
+    
+    var opt1 = document.createElement('option');
+
+    opt1.text = (element.nameEN ? element.nameEN :'') + ' ' + (element.nameZH ? element.nameZH :'')
+
+    if (opt1.text.replace(' ','').length ==0)
+    {
+        opt1.text = (element.addressEN ? element.addressEN :'') + ' ' + (element.addressZH ? element.addressZH :'')
+    }
+    opt1.value = element.x + "," +element.y;
+
+
+
+    sr.add(opt1);
+    
+
+  });
+
+
+
+
+};
+
+
+//const CONVERTOR_URL='http://www.geodetic.gov.hk/transform/v2/?inSys=hkgrid&e=[XE]&n=[YN]';
+
+const sb = document.getElementById('locSearch');
+
+
+console.log ('load OK');
+const basemapProvider = new Cesium.UrlTemplateImageryProvider({
+  url: ORTHO_MAP_URL ,
+  credit: "© Basemap from LandsD HKSARG"
+});
+
+const viewer = new Cesium.Viewer('cesiumContainerHK', {
+  baseLayer: new Cesium.ImageryLayer(basemapProvider),
+  baseLayerPicker: false,
+  timeline: false,
+  animation: false,
+  vrButton: false,
+  fullscreenButton: false,
+  homeButton: false,
+  navigationHelpButton: false,
+  geocoder: false,
+  sceneModePicker: false,
+  requestRenderMode: true,
+  creditContainer: "mapcredit",
+  contextOptions: {
+        webgl:{preserveDrawingBuffer:true}
+  }
+});
+
+let gLocation;
+
+window.onload = () => {
+
+  console.log ('window onload');
+
+
+  if  (localStorage.hasOwnProperty('gLocation'))
+  {
+      gLocation= localStorage.getItem('gLocation');
+  }
+  else
+  {
+      gLocation = 0;
+      alert ('gLocation :' + gLocation);
+  }
+
+
+  
+  document.addEventListener('keydown', (event) => {
+        console.log ('keydown ' + event.key);
+        switch (event.key) {
+            case 'ArrowUp':
+            case 'W':
+            case 'w':
+                move_view(10,0,0);
+                //goUp()
+                break;
+            case 'ArrowDown':
+            case 'S':
+            case 's':
+                move_view(-10,0,0);
+                break;
+            case 'Q':
+            case 'q':
+                rotate_view(-5,0);
+                break;
+			case 'A':
+            case 'a':
+                move_view(0,-10,0);
+                break;
+            case 'D':
+            case 'd':
+                move_view(0,10,0);
+                break;
+            case 'E':
+            case 'e':
+                rotate_view(5,0);
+                break;
+            case 'O':
+            case 'o':
+                rotate_view(0,5);
+                break;
+            case 'L':
+            case 'l':
+                rotate_view(0,-5);
+                break;
+			case 'I':
+            case 'i':
+                move_view(0,0,10);
+                break;
+			case 'K':
+            case 'k':
+                move_view(0,0,-10);
+                break;
+            default:
+                console.log ('keydown ' + event.key);
+                break; // 其他鍵不處理
+        }
+    });
+    
+
+  
+  //debugger;
+
+}
+
+
+
+window.onbeforeunload = (event) => { 
+
+  //gLocation++;
+
+  localStorage.setItem('gLocation',++gLocation);
+  debugger;
+
+  console.log('object.onbeforeunload me, save current viewing location!');
+
+
+}
+
+//alert ('gLocation : '+gLocation);
+
+
+createButtons();
+
+
+addLayer = async() =>{
+  let tileset = await Cesium.Cesium3DTileset.fromUrl(MESH_MAP_URL);
+  viewer.scene.primitives.add(tileset);
+}
+
+addLayer();
+
+
+
+
+viewer.camera.flyTo(
+{
+
+
+  destination: Cesium.Cartesian3.fromDegrees(
+    114.09086884578214,
+    22.044338206507053,
+    35339.14068737606
+  ),
+  orientation: {
+    heading: 6.280194717481077,
+    pitch: (-1 * LOOKDOWN_DEG* Math.PI ) /180 , //-0.785,
+    roll: 6.283182074536001,
+  },
+  duration: 1
+}
+);
+
+
+//alert ('e');
+//debugger;
+
+
+//alert ('s');
+
+function createButtons()
+{
+    console.log (` ok to createButton of ${locations.length} `);
+
+    //alert (locations[1].name);
+    var loc;
+    
+    loc = document.getElementById('test1');
+    //debugger;
+    //alert ('loc' + loc);
+    //loc.innerHTML = "loc..";
+    
+    //alert (loc);
+
+    //locations[0].zoom();
+
+    // for (i=0;i<locations.length;i++)
+    // {
+    //     var but1 = document.createElement("div")
+    //     but1.innerHTML = locations[i].name;
+    //     //debugger;
+    //    // but1.onclick = locations[i].zoom;
+    //     but1.onclick = () => 
+    //             {
+    //                 alert (locations[i].name);
+    //             };
+
+    //   //  loc.appendChild(but1);
+
+    //     //but1.addEventListener('click',  locations[i].zoom);
+    //     but1.setAttribute('title', 'Locate to ' + locations[i].lat);
+    //     but1.className = "box";
+    //   //  loc.appendChild(but1);
+        
+    //     loc.parentNode.insertBefore(but1, loc.nextSibling);
+
+
+    // }
+    let ne;
+    let i=0;
+    locations.forEach((item)=>
+    {
+        //alert ((i++) + ' ' + item.name);
+        
+        i++;
+        ne = document.createElement('div');
+        ne.innerHTML= item.name;
+
+        ne.setAttribute('title', 'TO Zoom / Locate to ' + item.lat + ", " + item.lng) ;
+
+        ne.classList.add("box");
+        ne.onclick = () => 
+        {
+
+            item.zoom();
+        };
+        //ne.onclick = sayMe;
+        //rd.appendChild(ne);
+        
+        loc.parentNode.insertBefore(ne, loc.nextSibling);
+        ne = null;
+
+    });
+    console.log ('total loc : ' + i);
+
+
+}
+
+
+
+
+
+function sayMe()
+{
+    alert ('say hello' + this.lat);
+}
+
+
+
+function convertCoord()
+{
+	alert ('convertCoord');
+
+  let sayH = function () {
+      // "this" is the "current object"
+      alert(`${this.name}: Hi Auntie, i am ${this.age} years old.`);
+      return(this.name.length);
+  };
+
+  let people = [
+    {
+      name : "eric",
+      age:40,
+      sayHi:sayH
+    },
+    {
+      name : "Hayley",
+      age:9,
+      sayHi:sayH
+    }
+  ]
+  
+    //alert (" i am " + people[1].sayHi());
+
+    var pos1 = {
+         x: -2422424.2445589276,
+         y: 5384032.397876303,
+         z: 2405707.0615597237
+        };
+
+    //alert (pos1.x);
+
+   // new Cesium.Cartesian3(595389.23369999974966, 2321289.57289999909699, 0.0);
+
+    const xyzPoint = new Cesium.Cartesian3(pos1.x, pos1.y, pos1.z);
+    var latLonPoint1 = Cesium.Cartographic.fromCartesian(xyzPoint);
+
+    //var latLonPoint2 = Cesium.Cartographic.fromCartesian(pos1);
+
+    //alert (latLonPoint);
+    console.log(latLonPoint1);
+    console.log(latLonPoint2);
+
+
+    console.log ('Lat:' + latLonPoint1.latitude * 180 / Math.PI +' - Long: ' + latLonPoint2.longitude * 180 /Math.PI);
+
+    
+//Lat:22.304629371352338 - Long: 114.22429087052996
+
+
+}
+function flyThrough() {
+
+
+  let currentState  =document.getElementById("fly").className;
+
+  console.log('flyThrough before currentState : ' + currentState);
+
+
+  if (currentState.includes("stopped"))
+  {
+      currentState = "box playing";
+  }
+  else
+  {
+      currentState = "box stopped";
+  }
+
+  //alert('flyThrough new  currentState : ' + currentState);
+  //alert (document.getElementById("fly").className);
+
+  //const currentState = 'stopped' === document.getElementById("fly").className ? 'playing' : 'stopped';
+
+
+  //alert('flyThrough - ' + currentState);
+
+//Lat:22.304629371352338 - Long: 114.22429087052994
+
+  var dest1 = new Cesium.Cartesian3.fromDegrees(114.22429087052994, 22.304629371352338,136);
+
+  alert ( 'dest1.y : ' + dest1.y);
+
+  document.getElementById("fly").className = currentState;
+  viewer.scene.screenSpaceCameraController.enableInputs = false;
+  //if('playing' === currentState) {
+  if(currentState.includes("playing")) {
+    //alert ('fly to');
+    viewer.camera.flyTo({
+      // destination: {
+      //   x: -2422424.2445589276,
+      //   y: 5384032.397876303,
+      //   z: 2405707.0615597237
+      // },
+      destination:dest1,
+      orientation: {
+        heading: 5.6200000366324705,
+        pitch: -0.32032049944881735,
+        roll: 6.283175543034232
+      },
+      complete: function() {
+        const distance = Cesium.Cartesian3.distance(
+          new Cesium.Cartesian3.fromDegrees(114.214374, 22.315202),
+          new Cesium.Cartesian3.fromDegrees(114.22428750237164, 22.304629162175697)
+        );
+        const startTime = Cesium.JulianDate.fromDate(new Date());
+        const stopTime = Cesium.JulianDate.addSeconds(
+          startTime,
+          distance,
+          new Cesium.JulianDate()
+        );
+        const property = new Cesium.SampledPositionProperty();
+        let time = Cesium.JulianDate.addSeconds(
+          startTime,
+          0,
+          new Cesium.JulianDate()
+        );
+        let position = Cesium.Cartesian3.fromDegrees(
+          114.22428750237164,
+          22.304629162175697,
+          132.02238802935133
+        );
+        property.addSample(time, position);
+        time = Cesium.JulianDate.addSeconds(
+          startTime,
+          distance,
+          new Cesium.JulianDate()
+        );
+        position = Cesium.Cartesian3.fromDegrees(
+          114.214374,
+          22.315202,
+          132.02238802935133
+        );
+        property.addSample(time, position);
+        let entity = {
+          availability: new Cesium.TimeIntervalCollection([
+            new Cesium.TimeInterval({
+              start: startTime,
+              stop: stopTime,
+            }),
+          ]),
+          position: property,
+        };
+        entity.position.setInterpolationOptions({
+          interpolationDegree: 2,
+          interpolationAlgorithm: Cesium.HermitePolynomialApproximation,
+        });
+
+        viewer.clock.startTime = startTime.clone();
+        viewer.clock.stopTime = stopTime.clone();
+        viewer.clock.currentTime = startTime.clone();
+        viewer.clock.clockRange = Cesium.ClockRange.LOOP_STOP;
+        viewer.clock.multiplier = 50;
+        viewer.clock.shouldAnimate = true;
+        viewer.camera.position = new Cesium.Cartesian3(0.25, 0, 5);
+        viewer.camera.direction = new Cesium.Cartesian3(-1.25, 1.6, -0.6725);
+        viewer.camera.up = new Cesium.Cartesian3(0.0, 0.0, 1.0);
+        viewer.camera.right = new Cesium.Cartesian3(0.0, -1.0, 0.0);
+
+        viewer.scene.postUpdate.addEventListener(function (scene, time) {
+          if(viewer.clock.shouldAnimate) {
+            viewer.scene.screenSpaceCameraController.enableInputs = false;
+            const position = entity.position.getValue(time);
+            if (!Cesium.defined(position)) {
+              return;
+            }
+            let transform;
+            if (!Cesium.defined(entity.orientation)) {
+              transform = Cesium.Transforms.eastNorthUpToFixedFrame(position);
+            }
+            const offset = Cesium.Cartesian3.clone(viewer.camera.position);
+            const direction = Cesium.Cartesian3.clone(viewer.camera.direction);
+            const up = Cesium.Cartesian3.clone(viewer.camera.up);
+            viewer.camera.lookAtTransform(transform);
+            Cesium.Cartesian3.clone(offset, viewer.camera.position);
+            Cesium.Cartesian3.clone(direction, viewer.camera.direction);
+            Cesium.Cartesian3.clone(up, viewer.camera.up);
+            Cesium.Cartesian3.cross(direction, up, viewer.camera.right);
+          } else {
+            viewer.scene.postUpdate._listeners.pop();
+            viewer.entities.remove(entity);
+            viewer.clock.clockRange = 0;
+            viewer.clock.multiplier = 1;
+            viewer.clock.currentTime = Cesium.JulianDate.fromDate(new Date());
+            viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
+            viewer.camera.flyTo({
+              destination: Cesium.Cartesian3.fromDegrees(
+                114.21918297929119,
+                22.237495624660887,
+                4999.9999999995025
+              ),
+              orientation: {
+                heading: 6.283185307179586,
+                pitch: -0.5251224807670001,
+                roll: 6.283185307179585,
+              }
+            });
+          }
+        })
+      }
+    })
+  } else {
+
+    // alert ('not fly to');
+    viewer.clock.shouldAnimate = false;
+    viewer.scene.screenSpaceCameraController.enableInputs = true;
+  }
+}
+	
+	</script>
+  </body>
+</html>
